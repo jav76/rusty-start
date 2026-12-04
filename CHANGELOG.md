@@ -8,6 +8,8 @@ section as the release notes.
 
 ## [Unreleased]
 
+## [0.1.3-alpha.1] - 2026-12-03
+
 ### Added
 
 - `rusty-start.exe` is code-signed with Azure Artifact Signing and timestamped, so Windows sees a
