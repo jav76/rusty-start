@@ -8,6 +8,12 @@ section as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- `rusty-start.exe` is code-signed with Azure Artifact Signing and timestamped, so Windows sees a
+  verified publisher. The release workflow signs from its Linux runner with jsign and checks every
+  signature with `osslsigncode`.
+
 ## [0.1.2-alpha.1] - 2026-11-06
 
 ### Added
