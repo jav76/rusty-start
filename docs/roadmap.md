@@ -437,7 +437,7 @@ Prerelease versions sort correctly everywhere: tag `v0.2.0-beta.1` builds `.deb`
 | Channel | Platform | Starts | Cost | Blocked by |
 | :--- | :--- | :--- | :--- | :--- |
 | GitHub Releases (zip, .deb, tar.gz, SHA256SUMS) | Both | v0.2.0-beta.1 onward (canonical) | Free | Unsigned until F66; Windows binaries untested until F77 |
-| Windows code signing (Azure Artifact Signing, Certum fallback) | Windows | v1.0.0 (validation starts in beta.2, signing from rc.2) | USD 9.99/month (Artifact Signing) or from EUR 69 (Certum OSS card) | Artifact Signing is for US/Canada individuals only; Certum needs a hardware token on the runner host; SignPath is not eligible with self-hosted builds |
+| Windows code signing (Azure Artifact Signing, Certum fallback) | Windows | Exe signed from the release after v0.1.2-alpha.1 (Artifact Signing identity validated); installer signed from rc.2 | USD 9.99/month (Artifact Signing) or from EUR 69 (Certum OSS card) | Artifact Signing is for US/Canada individuals only; Certum needs a hardware token on the runner host; SignPath is not eligible with self-hosted builds |
 | Per-user NSIS installer | Windows | v1.0.0-rc.1 (unsigned), signed from rc.2 | Free | Needs F62 and F64 |
 | winget | Windows | v1.0.0 | Free | Needs the signed installer; moderator review takes days |
 | Scoop (own bucket) | Windows | v1.0.0; Extras after 100 stars or 50 forks | Free | Excavator needs a Windows runner, so release.yml updates the manifest instead |

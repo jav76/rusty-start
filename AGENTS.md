@@ -35,6 +35,7 @@ cargo test -p rusty-start-host --profile budget --locked -- --ignored
 | `crates/host/ui`           | Slint markup, compiled by `build.rs`                                  |
 | `crates/protocol`          | Names shared by the host and the programs that toggle it              |
 | `packaging/linux`          | Desktop entry and D-Bus service file the `.deb` installs              |
+| `packaging/windows`        | Release signing script and the pinned Microsoft code-signing root     |
 | `GLOSSARY.md`              | Domain terms. Use them in code, comments and docs                     |
 
 ## Rust

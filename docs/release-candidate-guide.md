@@ -59,7 +59,7 @@ OS over a synthetic backdrop. The host makes no network calls.
 | Stage | What runs | Gap |
 | :--- | :--- | :--- |
 | CI (`ci.yml`) | `debian:bookworm` container on the self-hosted runner: fmt, clippy for Linux, the preview backend and cross-target Windows, tests, the latency budget, and a check that `CHANGELOG.md` has a section for the Cargo version | Windows tests never run; no Windows runner exists |
-| Release (`release.yml`) on `v*` tags | Tag must equal the Cargo version and have a changelog section; draft release with the section as notes; Linux amd64 native and arm64 cross-linked; Windows x64 and arm64 through cargo-xwin with a static CRT; `.deb` through cargo-deb; `SHA256SUMS`; prerelease flag for tags with `-`; published only when every asset uploaded | Cross-built binaries are never run; nothing is signed; no third-party notices; no attestations or SBOM; no installer; release jobs share the runner with PR jobs |
+| Release (`release.yml`) on `v*` tags | Tag must equal the Cargo version and have a changelog section; draft release with the section as notes; Linux amd64 native and arm64 cross-linked; Windows x64 and arm64 through cargo-xwin with a static CRT; `.deb` through cargo-deb; `SHA256SUMS`; prerelease flag for tags with `-`; published only when every asset uploaded | Cross-built binaries are never run; the installer does not exist yet, so only `rusty-start.exe` is signed; no third-party notices; no attestations or SBOM; no installer; release jobs share the runner with PR jobs |
 | Artifacts | `rusty-start-vX-windows-{x64,arm64}.zip`, `rusty-start_X_{amd64,arm64}.deb`, `rusty-start-vX-linux-{amd64,arm64}.tar.gz`, `SHA256SUMS` | Zip folder carries the version, so every upgrade breaks the Run value; the tarball hard-codes `/usr/bin` (#39) |
 | Releases so far | `v0.1.0-alpha.1`, `v0.1.1-alpha.1`, `v0.1.2-alpha.1`, all unsigned prereleases | The first two share package version 0.1.0, so apt never upgraded between them |
 
@@ -250,7 +250,7 @@ flowchart LR
 | Channel | Platform | Milestone | Needs first | Cost | Today |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | GitHub Releases | Both | Shipping; canonical | F85 notices, F61 zip layout, F80 isolated runner, F81 verify job, F82 attestations | Free | Unsigned prereleases with `SHA256SUMS` |
-| Windows code signing | Windows | Identity in `v0.2.0-beta.2`, signing from `rc.2` | F64 branding, the F90 distribution decision, F80, F107 | Azure Artifact Signing Basic tier monthly fee, or a Certum open-source certificate | None |
+| Windows code signing | Windows | Identity validated; `rusty-start.exe` signed from the release after v0.1.2-alpha.1, the installer from `rc.2` | F64 branding, the F90 distribution decision, F80, F107 | Azure Artifact Signing Basic tier monthly fee, or a Certum open-source certificate | jsign in the Windows release jobs (`packaging/windows/sign.sh`) |
 | NSIS per-user installer | Windows | `rc.1` unsigned, `rc.2` signed | F62, F63, F64 | Free | None |
 | winget | Windows | `v1.0.0` | Signed installer, F80 for the token | Free | None |
 | Scoop (own bucket) | Windows | `v1.0.0` | F61 | Free | None |

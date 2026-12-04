@@ -87,7 +87,8 @@ The Windows key is the supported trigger.
 ## Installing on Windows
 
 Releases ship a `.zip` for x64 and arm64 (Windows on ARM). Extract it anywhere and run
-`rusty-start.exe`. The binaries are not code-signed, so SmartScreen may ask before the first run.
+`rusty-start.exe`. Releases after v0.1.2-alpha.1 are code-signed by Jaret Varn through Azure Artifact
+Signing. SmartScreen may still ask before the first run until the signature builds reputation.
 
 To start Rusty Start at sign-in, open **Settings > Setup** in the menu and choose **Install**, or run
 `rusty-start setup`. It adds a `RustyStart` value under

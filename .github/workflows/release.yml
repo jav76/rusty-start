@@ -11,6 +11,8 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_DEB_VERSION: 3.8.0
   CARGO_XWIN_VERSION: 0.23.1
+  JSIGN_VERSION: "7.6"
+  JSIGN_SHA256: 6cf58aa080e7ff82656f320cff8d4a3bff30408df8766806dcba3740dd839fa5
 
 # Every target is built on the project's self-hosted x86_64 Linux runner: arm64 Linux is cross-linked
 # against Debian's multiarch libraries, and Windows is cross-compiled with cargo-xwin. None of the
@@ -19,6 +21,14 @@ env:
 # `create` checks the tag against Cargo.toml and CHANGELOG.md and opens one draft release with the
 # changelog section as its notes; the build jobs upload into it; `publish` adds SHA256SUMS over
 # every asset and takes the release out of draft, so a half-built release is never public.
+#
+# The Windows jobs sign rusty-start.exe with Azure Artifact Signing (packaging/windows/sign.sh) when
+# the `signing` environment defines ARTIFACT_SIGNING_ACCOUNT, and warn that the build is unsigned
+# otherwise. The environment holds the secrets AZURE_CLIENT_ID and AZURE_TENANT_ID and the variables
+# ARTIFACT_SIGNING_ENDPOINT, ARTIFACT_SIGNING_ACCOUNT and ARTIFACT_SIGNING_PROFILE. The Entra app
+# trusts the subject repo:jav76@70246132/rusty-start@1426150324:environment:signing and holds the
+# Artifact Signing Certificate Profile Signer role. Restrict the environment to v* tags: the
+# self-hosted runner also runs PR jobs.
 jobs:
   create:
     name: Create the draft release
@@ -144,10 +154,19 @@ jobs:
             xwin_arch: aarch64
     runs-on: [self-hosted, Linux, X64, rusty-start]
     container: debian:bookworm
+    # The signing identity trusts only this environment's OIDC subject. deployment: false keeps the
+    # job out of the deployment history.
+    environment:
+      name: signing
+      deployment: false
+    permissions:
+      contents: write
+      id-token: write
     env:
       # cargo-xwin downloads the MSVC CRT and Windows SDK, which accepts Microsoft's license for them:
       # https://go.microsoft.com/fwlink/?LinkId=2086102
       XWIN_ARCH: ${{ matrix.xwin_arch }}
+      SIGN_WINDOWS: ${{ vars.ARTIFACT_SIGNING_ACCOUNT != '' }}
     steps:
       - name: Install build dependencies
         run: |
@@ -170,6 +189,29 @@ jobs:
           # Redistributable (VCRUNTIME140.dll) being installed.
           RUSTFLAGS: -C target-feature=+crt-static
         run: cargo xwin build --workspace --release --locked --target ${{ matrix.target }}
+
+      - name: Install signing tools
+        if: env.SIGN_WINDOWS == 'true'
+        run: |
+          apt-get install -y --no-install-recommends default-jre-headless jq osslsigncode
+          curl -fsSL -o "$RUNNER_TEMP/jsign.jar" \
+            "https://github.com/ebourg/jsign/releases/download/$JSIGN_VERSION/jsign-$JSIGN_VERSION.jar"
+          echo "$JSIGN_SHA256  $RUNNER_TEMP/jsign.jar" | sha256sum -c -
+
+      # Signed before packaging so the zip and SHA256SUMS describe the signed executable.
+      - name: Sign
+        if: env.SIGN_WINDOWS == 'true'
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          ARTIFACT_SIGNING_ENDPOINT: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
+          ARTIFACT_SIGNING_ACCOUNT: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
+          ARTIFACT_SIGNING_PROFILE: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
+        run: JSIGN_JAR="$RUNNER_TEMP/jsign.jar" bash packaging/windows/sign.sh target/${{ matrix.target }}/release/rusty-start.exe
+
+      - name: Warn about an unsigned build
+        if: env.SIGN_WINDOWS != 'true'
+        run: echo "::warning::ARTIFACT_SIGNING_ACCOUNT is not set on the 'signing' environment; rusty-start.exe is unsigned."
 
       - name: Package
         run: |
