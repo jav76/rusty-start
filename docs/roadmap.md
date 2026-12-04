@@ -58,7 +58,7 @@ Merge PRs [#21](https://github.com/jav76/rusty-start/issues/21)-[#27](https://gi
 
 **Done when**
 
-- [ ] gh pr list --state open shows none of [#21](https://github.com/jav76/rusty-start/issues/21)-[#27](https://github.com/jav76/rusty-start/issues/27); merge order was [#21](https://github.com/jav76/rusty-start/issues/21) then [#22](https://github.com/jav76/rusty-start/issues/22)..[#27](https://github.com/jav76/rusty-start/issues/27)
+- [x] gh pr list --state open shows none of [#21](https://github.com/jav76/rusty-start/issues/21)-[#27](https://github.com/jav76/rusty-start/issues/27); merge order was [#21](https://github.com/jav76/rusty-start/issues/21) then [#22](https://github.com/jav76/rusty-start/issues/22)..[#27](https://github.com/jav76/rusty-start/issues/27)
 - [ ] v0.2.0-beta.1 is a GitHub prerelease; sha256sum -c SHA256SUMS passes on the downloaded assets
 - [ ] dpkg-deb -f on the amd64 .deb prints Version 0.2.0~beta.1-1
 - [ ] README shows the official Made with Slint badge and the correct Slint license name

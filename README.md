@@ -11,6 +11,8 @@
 [![UI: Slint](https://img.shields.io/badge/UI-Slint-2379F4)](https://slint.dev)
 [![GPU: OpenGL](https://img.shields.io/badge/GPU-OpenGL%20%2F%20GLSL-5586A4?logo=opengl)](#highlights)
 
+[![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/master/logo/MadeWithSlint-logo-whitebg.png)](https://slint.dev)
+
 <img src="docs/media/demo.gif" alt="Rusty Start opening over a blurred KDE Plasma desktop: browsing the app list, pinning and launching Calculator, then searching and opening the power menu" width="820">
 
 <sub>Tap Meta, pin and launch an app, then search and open the power menu. Real time, KDE Plasma 6 on Wayland.</sub>
@@ -271,4 +273,10 @@ Rusty Start is licensed under the [MIT License](LICENSE).
 
 ### Third-Party Licenses
 
-- **Slint**: Rusty Start's UI is built with the Slint GUI toolkit. Binaries distributed for desktop use rely on Slint's Royalty-Free Desktop and Small Business License (or GPLv3). See the [Slint project](https://slint.dev) for licensing details and options.
+- **Slint**: Rusty Start's UI is built with the [Slint](https://slint.dev) GUI toolkit. The binaries
+  this project publishes use Slint under the
+  [Slint Royalty-free Desktop, Mobile, and Web Applications License 2.0](https://github.com/slint-ui/slint/blob/master/LICENSES/LicenseRef-Slint-Royalty-free-2.0.md),
+  whose attribution condition is met by the Made with Slint badge at the top of this page and on
+  every release page. Packagers who build their own binaries choose their own Slint license: the
+  royalty-free license with the same attribution, GPLv3 (which then covers the combined binary),
+  or a commercial Slint license.
