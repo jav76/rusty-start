@@ -18,9 +18,10 @@ env:
 # against Debian's multiarch libraries, and Windows is cross-compiled with cargo-xwin. None of the
 # cross builds are run in CI.
 #
-# `create` checks the tag against Cargo.toml and CHANGELOG.md and opens one draft release with the
-# changelog section as its notes; the build jobs upload into it; `publish` adds SHA256SUMS over
-# every asset and takes the release out of draft, so a half-built release is never public.
+# `create` refuses a tag whose commit is not on main or has no successful CI run, checks the tag
+# against Cargo.toml and CHANGELOG.md, and opens one draft release with the changelog section and
+# the Made with Slint badge as its notes; the build jobs upload into it; `publish` adds SHA256SUMS
+# over every asset and takes the release out of draft, so a half-built release is never public.
 #
 # The Windows jobs sign rusty-start.exe with Azure Artifact Signing (packaging/windows/sign.sh) when
 # the `signing` environment defines ARTIFACT_SIGNING_ACCOUNT, and warn that the build is unsigned
@@ -34,6 +35,10 @@ jobs:
     name: Create the draft release
     runs-on: [self-hosted, Linux, X64, rusty-start]
     container: debian:bookworm
+    # actions: read lets the job look up CI runs for the tagged commit.
+    permissions:
+      contents: write
+      actions: read
     steps:
       - name: Install tools
         run: |
@@ -41,6 +46,26 @@ jobs:
           apt-get install -y --no-install-recommends ca-certificates git gh
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The full history, so the tagged commit can be checked against main.
+          fetch-depth: 0
+
+      # Does not wait for a CI run still in progress: CI shares this single runner, so waiting here
+      # would hold the runner that CI needs. Re-run the workflow once CI has passed.
+      - name: Check the tag is on main and passed CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "$GITHUB_REF_NAME points at $GITHUB_SHA, which is not on main; tag a commit on main"
+            exit 1
+          fi
+          passed="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&status=success" --jq .total_count)"
+          if [ "$passed" = 0 ]; then
+            echo "CI has no successful run for $GITHUB_SHA; re-run this workflow after CI passes"
+            exit 1
+          fi
 
       - name: Check the tag against Cargo.toml and the changelog
         run: |
@@ -59,6 +84,12 @@ jobs:
             /^## / { active = 0 }
             active { print }
           ' CHANGELOG.md > notes.md
+          # The Slint royalty-free license (section 2(b)) asks for its badge where the binaries are
+          # downloaded from.
+          {
+            echo
+            echo "[![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/master/logo/MadeWithSlint-logo-whitebg.png)](https://slint.dev)"
+          } >> notes.md
           echo "Release notes:"
           cat notes.md
 

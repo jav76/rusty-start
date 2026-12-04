@@ -13,6 +13,12 @@ section as the release notes.
 - `rusty-start.exe` is code-signed with Azure Artifact Signing and timestamped, so Windows sees a
   verified publisher. The release workflow signs from its Linux runner with jsign and checks every
   signature with `osslsigncode`.
+- The Made with Slint badge on the README and on every release page, and the correct name of the
+  Slint license the binaries use.
+
+### Changed
+
+- The release workflow refuses a tag whose commit is not on `main` or has no successful CI run.
 
 ## [0.1.2-alpha.1] - 2026-11-06
 
